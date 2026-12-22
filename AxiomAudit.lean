@@ -1,0 +1,269 @@
+import WalshAnalyticityIteratedStein
+
+-- Averages (33 declarations)
+#print axioms WalshAnalyticityIteratedStein.sgn
+#print axioms WalshAnalyticityIteratedStein.sgn_true
+#print axioms WalshAnalyticityIteratedStein.sgn_false
+#print axioms WalshAnalyticityIteratedStein.sgn_not
+#print axioms WalshAnalyticityIteratedStein.sgn_mul_self
+#print axioms WalshAnalyticityIteratedStein.abs_sgn
+#print axioms WalshAnalyticityIteratedStein.sgn_beq
+#print axioms WalshAnalyticityIteratedStein.norm_sgn_smul
+#print axioms WalshAnalyticityIteratedStein.mean
+#print axioms WalshAnalyticityIteratedStein.mean_const
+#print axioms WalshAnalyticityIteratedStein.mean_add
+#print axioms WalshAnalyticityIteratedStein.mean_neg
+#print axioms WalshAnalyticityIteratedStein.mean_sub
+#print axioms WalshAnalyticityIteratedStein.mean_sum
+#print axioms WalshAnalyticityIteratedStein.mean_smul
+#print axioms WalshAnalyticityIteratedStein.mean_smul_const
+#print axioms WalshAnalyticityIteratedStein.map_mean
+#print axioms WalshAnalyticityIteratedStein.mean_equiv
+#print axioms WalshAnalyticityIteratedStein.mean_comm
+#print axioms WalshAnalyticityIteratedStein.mean_prod
+#print axioms WalshAnalyticityIteratedStein.mean_mono
+#print axioms WalshAnalyticityIteratedStein.mean_nonneg
+#print axioms WalshAnalyticityIteratedStein.mean_mul
+#print axioms WalshAnalyticityIteratedStein.norm_mean_le
+#print axioms WalshAnalyticityIteratedStein.mean_rpow_le
+#print axioms WalshAnalyticityIteratedStein.norm_mean_rpow_le
+#print axioms WalshAnalyticityIteratedStein.twist
+#print axioms WalshAnalyticityIteratedStein.mean_twist
+#print axioms WalshAnalyticityIteratedStein.mean_eq_zero_of_flip
+#print axioms WalshAnalyticityIteratedStein.mean_reindex
+#print axioms WalshAnalyticityIteratedStein.mean_sgn_mul_sgn
+#print axioms WalshAnalyticityIteratedStein.mean_sum_index
+#print axioms WalshAnalyticityIteratedStein.mean_comp_injective
+
+-- Walsh (32 declarations)
+#print axioms WalshAnalyticityIteratedStein.merge
+#print axioms WalshAnalyticityIteratedStein.condAvg
+#print axioms WalshAnalyticityIteratedStein.condAvg_univ
+#print axioms WalshAnalyticityIteratedStein.condAvg_add
+#print axioms WalshAnalyticityIteratedStein.condAvg_smul
+#print axioms WalshAnalyticityIteratedStein.condAvg_sum
+#print axioms WalshAnalyticityIteratedStein.walsh
+#print axioms WalshAnalyticityIteratedStein.walsh_empty
+#print axioms WalshAnalyticityIteratedStein.walsh_singleton
+#print axioms WalshAnalyticityIteratedStein.abs_walsh
+#print axioms WalshAnalyticityIteratedStein.walsh_mul_self
+#print axioms WalshAnalyticityIteratedStein.walsh_flip
+#print axioms WalshAnalyticityIteratedStein.mean_walsh_mul_walsh
+#print axioms WalshAnalyticityIteratedStein.mean_walsh
+#print axioms WalshAnalyticityIteratedStein.condAvg_walsh
+#print axioms WalshAnalyticityIteratedStein.condAvg_walsh_smul
+#print axioms WalshAnalyticityIteratedStein.coeff
+#print axioms WalshAnalyticityIteratedStein.sum_walsh_mul_walsh
+#print axioms WalshAnalyticityIteratedStein.walsh_expansion
+#print axioms WalshAnalyticityIteratedStein.coeff_walsh_sum
+#print axioms WalshAnalyticityIteratedStein.coeff_add
+#print axioms WalshAnalyticityIteratedStein.coeff_smul
+#print axioms WalshAnalyticityIteratedStein.mult
+#print axioms WalshAnalyticityIteratedStein.coeff_mult
+#print axioms WalshAnalyticityIteratedStein.mult_one
+#print axioms WalshAnalyticityIteratedStein.mult_mult
+#print axioms WalshAnalyticityIteratedStein.mult_add_left
+#print axioms WalshAnalyticityIteratedStein.mult_add
+#print axioms WalshAnalyticityIteratedStein.mult_smul
+#print axioms WalshAnalyticityIteratedStein.mult_smul_left
+#print axioms WalshAnalyticityIteratedStein.mult_walsh
+#print axioms WalshAnalyticityIteratedStein.condAvg_eq_mult
+
+-- SteinChains (9 declarations)
+#print axioms WalshAnalyticityIteratedStein.radMoment
+#print axioms WalshAnalyticityIteratedStein.radMoment_nonneg
+#print axioms WalshAnalyticityIteratedStein.radMoment_sgn
+#print axioms WalshAnalyticityIteratedStein.radMoment_reindex
+#print axioms WalshAnalyticityIteratedStein.radMoment_cube_reindex
+#print axioms WalshAnalyticityIteratedStein.condAvg_reindex
+#print axioms WalshAnalyticityIteratedStein.SteinBound
+#print axioms WalshAnalyticityIteratedStein.exists_enumeration
+#print axioms WalshAnalyticityIteratedStein.SteinBound.chain
+
+-- IteratedTriangular (12 declarations)
+#print axioms WalshAnalyticityIteratedStein.IteratedTriangularBound
+#print axioms WalshAnalyticityIteratedStein.path
+#print axioms WalshAnalyticityIteratedStein.walsh_path
+#print axioms WalshAnalyticityIteratedStein.SteinBound.iteratedTriangular
+#print axioms WalshAnalyticityIteratedStein.mean_products
+#print axioms WalshAnalyticityIteratedStein.indexOf
+#print axioms WalshAnalyticityIteratedStein.indexOf_injective
+#print axioms WalshAnalyticityIteratedStein.prod_indexOf
+#print axioms WalshAnalyticityIteratedStein.indexOf_le_iff
+#print axioms WalshAnalyticityIteratedStein.IteratedTriangularBound.one_level
+#print axioms WalshAnalyticityIteratedStein.SteinBound.of_iteratedTriangular
+#print axioms WalshAnalyticityIteratedStein.steinBound_iff_iteratedTriangular
+
+-- SignGap (13 declarations)
+#print axioms WalshAnalyticityIteratedStein.kernel
+#print axioms WalshAnalyticityIteratedStein.kernel_nonneg
+#print axioms WalshAnalyticityIteratedStein.condAvg_eq_sum_kernel
+#print axioms WalshAnalyticityIteratedStein.sum_kernel
+#print axioms WalshAnalyticityIteratedStein.kernel_eq_prod
+#print axioms WalshAnalyticityIteratedStein.exists_sum_le_two_mul
+#print axioms WalshAnalyticityIteratedStein.abs_le_mean_abs
+#print axioms WalshAnalyticityIteratedStein.half_sum_abs_le
+#print axioms WalshAnalyticityIteratedStein.quarter_mul_le_mean
+#print axioms WalshAnalyticityIteratedStein.mean_sq_sum_sgn
+#print axioms WalshAnalyticityIteratedStein.abs_sum_sgn_le
+#print axioms WalshAnalyticityIteratedStein.mean_rpow_sum_sgn_le
+#print axioms WalshAnalyticityIteratedStein.exists_sign_gap
+
+-- SignDecay (10 declarations)
+#print axioms WalshAnalyticityIteratedStein.RadBound
+#print axioms WalshAnalyticityIteratedStein.RadBound.reindex
+#print axioms WalshAnalyticityIteratedStein.RadBound.prod
+#print axioms WalshAnalyticityIteratedStein.radBound_unit
+#print axioms WalshAnalyticityIteratedStein.RadBound.pow
+#print axioms WalshAnalyticityIteratedStein.RadBound.functions
+#print axioms WalshAnalyticityIteratedStein.sum_rpow_le
+#print axioms WalshAnalyticityIteratedStein.exists_gap_constant
+#print axioms WalshAnalyticityIteratedStein.radBound_of_gap
+#print axioms WalshAnalyticityIteratedStein.exists_radBound
+
+-- LowerBound (4 declarations)
+#print axioms WalshAnalyticityIteratedStein.sum_prod_weights
+#print axioms WalshAnalyticityIteratedStein.sum_prod_weights_one_sub
+#print axioms WalshAnalyticityIteratedStein.norm_sum_weights_le
+#print axioms WalshAnalyticityIteratedStein.norm_le_of_convexCombination
+
+-- Tuples (8 declarations)
+#print axioms WalshAnalyticityIteratedStein.tupleMult
+#print axioms WalshAnalyticityIteratedStein.tupleMult_apply
+#print axioms WalshAnalyticityIteratedStein.randomSum
+#print axioms WalshAnalyticityIteratedStein.randomSum_apply
+#print axioms WalshAnalyticityIteratedStein.norm_piLp_rpow
+#print axioms WalshAnalyticityIteratedStein.norm_randomSum_rpow
+#print axioms WalshAnalyticityIteratedStein.radMoment_le_iff
+#print axioms WalshAnalyticityIteratedStein.mean_norm_randomSum_le
+
+-- RealTime (9 declarations)
+#print axioms WalshAnalyticityIteratedStein.exists_weights
+#print axioms WalshAnalyticityIteratedStein.exists_thresholds
+#print axioms WalshAnalyticityIteratedStein.IsMask
+#print axioms WalshAnalyticityIteratedStein.IsMask.one
+#print axioms WalshAnalyticityIteratedStein.IsMask.mul
+#print axioms WalshAnalyticityIteratedStein.IsMask.bound
+#print axioms WalshAnalyticityIteratedStein.exists_mask_representation
+#print axioms WalshAnalyticityIteratedStein.SteinBound.realTime
+#print axioms WalshAnalyticityIteratedStein.exists_lower_bound
+
+-- InverseLaplace (3 declarations)
+#print axioms WalshAnalyticityIteratedStein.integrableOn_pow_mul_cexp
+#print axioms WalshAnalyticityIteratedStein.integral_pow_mul_cexp
+#print axioms WalshAnalyticityIteratedStein.integral_cexp_mul_I_div_pow
+
+-- SymbolBounds (22 declarations)
+#print axioms WalshAnalyticityIteratedStein.SymbolBound
+#print axioms WalshAnalyticityIteratedStein.SymbolBound.mono
+#print axioms WalshAnalyticityIteratedStein.SymbolBound.one
+#print axioms WalshAnalyticityIteratedStein.SymbolBound.mul
+#print axioms WalshAnalyticityIteratedStein.SymbolBound.pow
+#print axioms WalshAnalyticityIteratedStein.SymbolBound.add
+#print axioms WalshAnalyticityIteratedStein.SymbolBound.smul
+#print axioms WalshAnalyticityIteratedStein.SymbolBound.sum
+#print axioms WalshAnalyticityIteratedStein.apply_eq_sum
+#print axioms WalshAnalyticityIteratedStein.SymbolBound.of_tendsto
+#print axioms WalshAnalyticityIteratedStein.SymbolBound.integral
+#print axioms WalshAnalyticityIteratedStein.SemigroupBounds
+#print axioms WalshAnalyticityIteratedStein.SemigroupBounds.scale
+#print axioms WalshAnalyticityIteratedStein.SemigroupBounds.exp_smul
+#print axioms WalshAnalyticityIteratedStein.SemigroupBounds.resolvent
+#print axioms WalshAnalyticityIteratedStein.derivConst
+#print axioms WalshAnalyticityIteratedStein.SemigroupBounds.deriv
+#print axioms WalshAnalyticityIteratedStein.SemigroupBounds.taylor_term
+#print axioms WalshAnalyticityIteratedStein.sectorSlope
+#print axioms WalshAnalyticityIteratedStein.sectorSlope_pos
+#print axioms WalshAnalyticityIteratedStein.sectorSlope_le_one
+#print axioms WalshAnalyticityIteratedStein.SemigroupBounds.sector
+
+-- Contraction (11 declarations)
+#print axioms WalshAnalyticityIteratedStein.rieszWeight
+#print axioms WalshAnalyticityIteratedStein.rieszWeight_nonneg
+#print axioms WalshAnalyticityIteratedStein.rieszWeight_eq
+#print axioms WalshAnalyticityIteratedStein.mean_rieszWeight
+#print axioms WalshAnalyticityIteratedStein.mean_rieszWeight_mul_sgn
+#print axioms WalshAnalyticityIteratedStein.tupleMult_fst
+#print axioms WalshAnalyticityIteratedStein.symbolBound_sgn
+#print axioms WalshAnalyticityIteratedStein.symbolBound_real
+#print axioms WalshAnalyticityIteratedStein.symbolBound_complex
+#print axioms WalshAnalyticityIteratedStein.symbolBound_coeff
+#print axioms WalshAnalyticityIteratedStein.exists_semigroupBounds
+
+-- WalshSemigroup (14 declarations)
+#print axioms WalshAnalyticityIteratedStein.flipAt
+#print axioms WalshAnalyticityIteratedStein.numberOp
+#print axioms WalshAnalyticityIteratedStein.walshSemigroup
+#print axioms WalshAnalyticityIteratedStein.numberOp_walsh_expansion
+#print axioms WalshAnalyticityIteratedStein.numberOp_eq_mult
+#print axioms WalshAnalyticityIteratedStein.walshSemigroup_zero
+#print axioms WalshAnalyticityIteratedStein.walshSemigroup_add
+#print axioms WalshAnalyticityIteratedStein.hasDerivAt_walshSemigroup
+#print axioms WalshAnalyticityIteratedStein.walshResolvent
+#print axioms WalshAnalyticityIteratedStein.walshResolvent_spec
+#print axioms WalshAnalyticityIteratedStein.walshSemigroup_realTime
+#print axioms WalshAnalyticityIteratedStein.walshSemigroup_R_analytic
+#print axioms WalshAnalyticityIteratedStein.walshSemigroup_deriv_R_bounded
+#print axioms WalshAnalyticityIteratedStein.numberOp_R_sectorial
+
+-- Recovery (15 declarations)
+#print axioms WalshAnalyticityIteratedStein.blockSign
+#print axioms WalshAnalyticityIteratedStein.blockSet
+#print axioms WalshAnalyticityIteratedStein.sgn_blockSign
+#print axioms WalshAnalyticityIteratedStein.walsh_blockSign
+#print axioms WalshAnalyticityIteratedStein.card_blockSet
+#print axioms WalshAnalyticityIteratedStein.blockSet_eq_empty
+#print axioms WalshAnalyticityIteratedStein.mean_blockSign
+#print axioms WalshAnalyticityIteratedStein.mult_sum
+#print axioms WalshAnalyticityIteratedStein.mult_blockSign
+#print axioms WalshAnalyticityIteratedStein.SteinBound.of_dilations
+#print axioms WalshAnalyticityIteratedStein.SemigroupRBound
+#print axioms WalshAnalyticityIteratedStein.ResolventRBound
+#print axioms WalshAnalyticityIteratedStein.steinBound_iff_semigroupRBound
+#print axioms WalshAnalyticityIteratedStein.steinBound_iff_resolventRBound
+#print axioms WalshAnalyticityIteratedStein.stein_tfae
+
+-- KConvexity (18 declarations)
+#print axioms WalshAnalyticityIteratedStein.radProjection
+#print axioms WalshAnalyticityIteratedStein.radProjection_eq_mult
+#print axioms WalshAnalyticityIteratedStein.sum_roots_of_unity
+#print axioms WalshAnalyticityIteratedStein.radMoment_unique
+#print axioms WalshAnalyticityIteratedStein.exists_kConvexity
+#print axioms WalshAnalyticityIteratedStein.merge_merge_self
+#print axioms WalshAnalyticityIteratedStein.exchange
+#print axioms WalshAnalyticityIteratedStein.mean_pairing_condAvg
+#print axioms WalshAnalyticityIteratedStein.norm_mean_pairing_sq_le
+#print axioms WalshAnalyticityIteratedStein.mean_pairing_signs
+#print axioms WalshAnalyticityIteratedStein.radMoment_eq_mean_prod
+#print axioms WalshAnalyticityIteratedStein.mean_pairing_family
+#print axioms WalshAnalyticityIteratedStein.exists_norming
+#print axioms WalshAnalyticityIteratedStein.mean_sq_le_of_pairing
+#print axioms WalshAnalyticityIteratedStein.SteinBound.of_isometry
+#print axioms WalshAnalyticityIteratedStein.exists_stein_dual
+#print axioms WalshAnalyticityIteratedStein.HasStein
+#print axioms WalshAnalyticityIteratedStein.hasStein_dual_iff
+
+-- RandomizedUmd (23 declarations)
+#print axioms WalshAnalyticityIteratedStein.diff
+#print axioms WalshAnalyticityIteratedStein.sum_diff
+#print axioms WalshAnalyticityIteratedStein.UmdPlusBound
+#print axioms WalshAnalyticityIteratedStein.diff_smul
+#print axioms WalshAnalyticityIteratedStein.UmdBound
+#print axioms WalshAnalyticityIteratedStein.UmdBound.umdPlus
+#print axioms WalshAnalyticityIteratedStein.condAvg_randomSum
+#print axioms WalshAnalyticityIteratedStein.mean_condAvg_le
+#print axioms WalshAnalyticityIteratedStein.mean_omit_le
+#print axioms WalshAnalyticityIteratedStein.UmdPlusBound.stein
+#print axioms WalshAnalyticityIteratedStein.mean_sq_le_of_dual_pairing
+#print axioms WalshAnalyticityIteratedStein.mean_pairing_diff
+#print axioms WalshAnalyticityIteratedStein.condAvg_condAvg
+#print axioms WalshAnalyticityIteratedStein.diff_diff
+#print axioms WalshAnalyticityIteratedStein.mean_norm_sub_mean_sq_le
+#print axioms WalshAnalyticityIteratedStein.UmdPlusBound.umd
+#print axioms WalshAnalyticityIteratedStein.UmdBound.dual
+#print axioms WalshAnalyticityIteratedStein.HasUmdPlus
+#print axioms WalshAnalyticityIteratedStein.HasUmd
+#print axioms WalshAnalyticityIteratedStein.HasUmd.hasUmdPlus
+#print axioms WalshAnalyticityIteratedStein.HasUmdPlus.hasStein
+#print axioms WalshAnalyticityIteratedStein.hasUmd_iff_hasUmdPlus_and_dual
+#print axioms WalshAnalyticityIteratedStein.forall_stein_umdPlus_iff_forall_stein_umd

@@ -1,0 +1,58 @@
+{
+  "checks": {
+    "iterated truncation is a conditional average": {
+      "holds": true,
+      "control_fails": true
+    },
+    "products of signs are independent": {
+      "holds": true,
+      "control_fails": true
+    },
+    "mixture of masks": {
+      "holds": true,
+      "control_fails": true
+    },
+    "random products of projections": {
+      "holds": true,
+      "control_fails": true
+    },
+    "growth d/2 in l1": {
+      "holds": true,
+      "control_fails": true
+    },
+    "inverse Laplace integral": {
+      "holds": true,
+      "control_fails": true
+    },
+    "half period of the resolvent integral": {
+      "holds": true,
+      "control_fails": true
+    },
+    "first chaos from roots of unity": {
+      "holds": true,
+      "control_fails": true
+    },
+    "interlaced signs": {
+      "holds": true,
+      "control_fails": true
+    }
+  },
+  "observations": {
+    "l1 random sums, d = 1..8": [
+      1.0,
+      1.5,
+      2.0,
+      2.5,
+      3.0,
+      3.5,
+      4.0,
+      4.5
+    ],
+    "largest observed ratio of fourth moments, k = 1, 2": {
+      "1": 0.9811125008329602,
+      "2": 0.9150605929801158
+    }
+  },
+  "passed": 9,
+  "total": 9
+}

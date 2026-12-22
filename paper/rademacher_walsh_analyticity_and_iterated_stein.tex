@@ -1,0 +1,393 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amssymb,mathtools}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Stein's inequality, R-analyticity of Walsh semigroups and K-convexity: a formally verified account},
+  pdfauthor={Dmitry Serikov}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lean}[1]{\nolinkurl{#1}}
+\newcommand{\leannote}[1]{\par\smallskip\noindent{\footnotesize Lean: #1.\par}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\ud}{\,\mathrm{d}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\bignorm}[1]{\bigl\lVert#1\bigr\rVert}
+\newcommand{\Bignorm}[1]{\Bigl\lVert#1\Bigr\rVert}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\ip}[2]{\langle#1,#2\rangle}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\cD}{\mathcal{D}}
+
+\title[Stein's inequality and Walsh semigroups]{Stein's inequality, $R$-analyticity of Walsh semigroups and $K$-convexity: a formally verified account}
+\author{Dmitry Serikov}
+\email{dmitry.serikoff@gmail.com}
+\subjclass[2020]{Primary 46B09, 47D06; Secondary 46B20, 60G42, 42C10, 68V20}
+\keywords{Stein inequality, Walsh semigroup, $R$-boundedness, $R$-analytic semigroup, $R$-sectorial operator, $K$-convexity, UMD property}
+\date{December 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\begin{abstract}
+Van Neerven has shown that a complex Banach space $X$ satisfies the vector-valued Stein inequality if and only if the Walsh number operators on $L^p(\{-1,1\}^N;X)$ are $R$-sectorial of an angle below $\pi/2$, uniformly in $N$. We give a complete proof of this equivalence and of the equality of the constants for the semigroup and the resolvents. We work with Rademacher signs and $L^p$-moments, obtaining the equality of constants without an extra factor of $2$. The proof starts from the dyadic Stein inequality alone. It uses neither Pisier's theorems on type and $K$-convexity nor a renorming; the lower bound for $I+S$ on which Pisier's method depends is derived directly. The angle and the bounds depend on $p$ and on the constant in Stein's inequality only. The $K$-convexity of $X$ and the self-duality of Stein's inequality are consequences. We also treat iterated triangular contractions, whose constants do not grow with the number of iterations, and the relation of Stein's inequality to the one-sided and two-sided unconditionality of martingale differences. All results are formalised in Lean~4 with Mathlib.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Let $X$ be a complex Banach space and $1<p<\infty$. For a finite set $I$ let $\cD^I=\{-1,1\}^I$ carry the uniform probability measure; $\cD^N$ stands for $I=\{1,\dots,N\}$. For $S\subseteq I$ let $M_S$ denote the average over the coordinates outside $S$, that is, the conditional expectation with respect to the coordinates in $S$. We write $\E_k=M_{\{1,\dots,k\}}$ on $\cD^N$. The letters $\eps_j$ denote independent uniform signs, independent of all other variables. For finite families $(f_j)$ in $L^p(\cD^I;X)$ we abbreviate
+\[
+\norm{(f_j)}_{p}=\Bigl(\E_\eps\Bignorm{\sum_j\eps_jf_j}^p_{L^p(\cD^I;X)}\Bigr)^{1/p}.
+\]
+The space $X$ satisfies the \emph{dyadic Stein inequality} in $L^p(X)$ with constant $K$ if
+\begin{equation}\label{eq:stein}
+\norm{(\E_{\tau_j}f_j)}_p\le K\norm{(f_j)}_p
+\end{equation}
+for all $N$, all finite families $(f_j)$ in $L^p(\cD^N;X)$ and all indices $\tau_j$, which may be repeated. A set of operators is \emph{$R$-bounded} with constant $M$ if $\norm{(T_jf_j)}_p\le M\norm{(f_j)}_p$ for all finite families $(T_j)$ in the set, with repetitions allowed, and all $(f_j)$.
+
+The functions $w_A(x)=\prod_{i\in A}x_i$, $A\subseteq I$, are the Walsh functions. The \emph{Walsh number operator} is
+\[
+\Delta_If(x)=\frac12\sum_{i\in I}\bigl(f(x)-f(\sigma_ix)\bigr),
+\]
+where $\sigma_i$ changes the sign of the $i$-th coordinate. We have $\Delta_Iw_A=\abs A\,w_A$. Thus $-\Delta_I$ generates the semigroup $e^{-z\Delta_I}w_A=e^{-z\abs A}w_A$, $z\in\C$, and $\lambda(\lambda-\Delta_I)^{-1}w_A=\frac\lambda{\lambda-\abs A}w_A$ if $\lambda$ is not one of the numbers $0,1,2,\dots$
+
+\begin{theorem}\label{thm:main}
+Let $1<p<\infty$ and $K\ge0$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item\label{main:const} For a complex Banach space $X$ the following are equivalent: the dyadic Stein inequality in $L^p(X)$ with constant $K$; the $R$-boundedness of $\{e^{-t\Delta_I}:t\ge0\}$ with constant $K$ for all $I$; the $R$-boundedness of $\{\lambda(\lambda-\Delta_I)^{-1}:\lambda<0\}$ with constant $K$ for all $I$.
+\item\label{main:an} There are $\delta\in(0,1]$ and $M$, depending on $p$ and $K$ only, such that for every complex Banach space $X$ with the dyadic Stein inequality in $L^p(X)$ with constant $K$, and for all $I$,
+\[
+\bigl\{e^{-z\Delta_I}:\ \abs{\im z}\le\delta\re z\bigr\}\quad\text{is $R$-bounded in $L^p(\cD^I;X)$ with constant $M$.}
+\]
+\item\label{main:sec} There are $\kappa>0$ and $M'$, depending on $p$ and $K$ only, such that for the same spaces and all $I$ the set $\{\lambda(\lambda-\Delta_I)^{-1}:\kappa\re\lambda<\abs{\im\lambda}\}$ is $R$-bounded with constant $M'$.
+\end{enumerate}
+In particular, $X$ has the Stein property if and only if the Walsh semigroups are $R$-analytic on a common sector with dimension-free bounds, and if and only if the operators $\Delta_I$ are $R$-sectorial of a common angle below $\pi/2$.
+\end{theorem}
+\leannote{\lean{steinBound_iff_semigroupRBound}, \lean{steinBound_iff_resolventRBound}, \lean{walshSemigroup_R_analytic}, \lean{numberOp_R_sectorial}, \lean{stein_tfae}}
+
+The set in \ref{main:sec} is the complement of the closed sector of half-angle $\arctan\kappa<\pi/2$ around the positive half-axis.
+
+\begin{theorem}\label{thm:conseq}
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item\label{conseq:K} For $1<p<\infty$ and $K\ge0$ there is a constant $M$ such that the Rademacher projections $f\mapsto\sum_ir_i\E(r_if)$, where $r_i(x)=x_i$, are bounded by $M$ in $L^p(\cD^I;X)$ for all $I$ and for every complex Banach space $X$ with the dyadic Stein inequality in $L^p(X)$ with constant $K$. So the Stein property implies $K$-convexity.
+\item\label{conseq:dual} A complex Banach space $X$ satisfies the dyadic Stein inequality in $L^2(X)$ with some constant if and only if $X^*$ does so in $L^2(X^*)$. The constant for either space is bounded in terms of the constant for the other.
+\end{enumerate}
+\end{theorem}
+\leannote{\lean{exists_kConvexity}, \lean{exists_stein_dual}, \lean{hasStein_dual_iff}}
+
+\subsection*{What is known} Theorem~\ref{thm:main} is not new. The equivalence with $R$-sectoriality and the equality of the constants for the resolvents are contained in Theorem~4.1 of \cite{vN26a}, which treats the Ornstein--Uhlenbeck operators and the Laplace and Poisson operators as well. In \cite{vN26a} the Stein constant and $R$-bounds are normalised with Steinhaus variables and $L^2$-moments (where passing to Rademacher signs is noted to introduce a factor of $2$ in several places); Theorem~\ref{thm:main}\ref{main:const} gives the corresponding equality of constants for Rademacher signs and $L^p$-moments without an extra factor of $2$. The $R$-analyticity for UMD spaces was proved before in Theorem~6.1 of \cite{vN26o}, following Pisier \cite{Pisier}. In both papers the representation of the semigroup by averages of nested conditional expectations gives the real-time bound, and a lemma of Pisier for spaces of nontrivial type, applied in an equivalent norm, gives a lower bound for $I+S$. That the space has nontrivial type is derived there from $K$-convexity by a theorem of Pisier, and $K$-convexity from UMD in \cite{vN26o} and from the Stein property in \cite{vN26a}. Theorem~\ref{thm:conseq}\ref{conseq:K} is due to Eskenazis \cite[Lemma~4]{Eskenazis}. Theorem~\ref{thm:conseq}\ref{conseq:dual} is Proposition~3.5 of \cite{vN26a}, where it is called implicit in \cite{Eskenazis}. By \cite{vN26c} the Stein property even implies superreflexivity. The optimal angle is studied in \cite{vN26d}.
+
+Our contribution is a self-contained proof and its formalisation. The proof uses the inequality \eqref{eq:stein}, elementary analysis on finite cubes, and Laplace and Fourier integrals of scalar functions. The only property of $X$ of a type-theoretic nature is a quantitative statement on signed sums (Proposition~\ref{prop:decay}), obtained from a quantitative form of \cite[Lemma~4]{Eskenazis} (Lemma~\ref{lem:gap}) by the submultiplicativity argument of Pisier \cite{Pisier73} (compare \cite{Gap}). The lower bound for $I+S$ (Proposition~\ref{prop:lower}) is proved without a change of norm. For part~\ref{main:const} the converse implications are proved in the Walsh setting itself, by blocks of coordinates, and not by a passage through Poisson semigroups as in \cite{vN26a}; products of independent signs are used in the same way in Section~6 of \cite{vN26b}, for the increments of an orbit. The analytic part of the proof, from the lower bound to the sector and to the first chaos, follows \cite[Sections~3--6]{vN26o} and our earlier formal treatment \cite{Gap} of Pisier's theorem. For $p=2$, Theorem~\ref{thm:conseq}\ref{conseq:K} (and hence \ref{conseq:dual}) already follows directly from Lemma~\ref{lem:gap} and the main theorem of \cite{Gap}. Finally, all statements are formally verified, with no result from the literature as a hypothesis.
+
+\subsection*{Iterated triangular contractions} Let $(r^{(l)}_i)$, $1\le l\le k$, be independent sequences of signs. We say that $X$ has the \emph{$k$-fold triangular contraction property} with constant $K$ if
+\begin{equation}\label{eq:tri}
+\E\Bignorm{\sum_{j}\sum_{i_1,\dots,i_k\le j}\eps_jr^{(1)}_{i_1}\cdots r^{(k)}_{i_k}x_{i_1\dots i_kj}}^p\le K^p\,\E\Bignorm{\sum_{j}\sum_{i_1,\dots,i_k}\eps_jr^{(1)}_{i_1}\cdots r^{(k)}_{i_k}x_{i_1\dots i_kj}}^p
+\end{equation}
+for all $n$ and all arrays in $X$, where all indices run from $0$ to $n$.
+
+\begin{theorem}\label{thm:tri}
+The dyadic Stein inequality holds in $L^p(X)$ with constant $K$ if and only if for every $k\ge0$ the $k$-fold triangular contraction property holds with the same constant $K$.
+\end{theorem}
+\leannote{\lean{SteinBound.iteratedTriangular}, \lean{SteinBound.of_iteratedTriangular}, \lean{steinBound_iff_iteratedTriangular}}
+
+For $k=1$ the direct implication is Proposition~3.7 of \cite{vN26a}, and Remark~3.8 of the same paper states the equivalence for all $k$ and describes the proof. Theorem~\ref{thm:tri} formalises that remark with the constants written out. The constant is $K$ itself; iterating the case $k=1$ would give $K^k$. In \cite{vN26a} the exterior signs $\eps_j$ are replaced by variables uniformly distributed on the unit circle; the argument is the same. The case $k=1$ is also contained in our earlier development \cite{Extra}.
+
+\subsection*{One-sided and two-sided unconditionality} For $f\in L^p(\cD^N;X)$ let $d_kf=\E_kf-\E_{k-1}f$, $1\le k\le N$. We say that $X$ satisfies Garling's \emph{upper randomised inequality} (UMD$^+$) \cite{Garling} for dyadic martingales in $L^p(X)$ with constant $C$ if
+\begin{equation}\label{eq:plus}
+\norm{(d_kf)}_p\le C\,\Bignorm{\sum_kd_kf}_{L^p(\cD^N;X)}
+\end{equation}
+for all $N$ and $f$, and the dyadic \emph{UMD} inequality with constant $C$ if $\norm{\sum_k\eta_kd_kf}_{L^p}\le C\norm{\sum_kd_kf}_{L^p}$ for all $N$, $f$ and signs $\eta_k$. The latter implies the former with the same constant, by integration over $\eta$.
+
+\begin{theorem}\label{thm:umd}
+Let $X$ be a complex Banach space.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item\label{umd:stein} For $1<p<\infty$, the inequality \eqref{eq:plus} with constant $C$ implies the dyadic Stein inequality in $L^p(X)$ with constant $C$.
+\item\label{umd:dual} If \eqref{eq:plus} holds for $p=2$ in $X$ with constant $C$ and in $X^*$ with constant $C'$, then $X$ satisfies the dyadic UMD inequality for $p=2$ with constant $2CC'$. Conversely, if $X$ satisfies the dyadic UMD inequality for $p=2$, then \eqref{eq:plus} holds for $p=2$ in $X$ and in $X^*$.
+\end{enumerate}
+\end{theorem}
+\leannote{\lean{UmdPlusBound.stein}, \lean{UmdPlusBound.umd}, \lean{UmdBound.dual}, \lean{UmdBound.umdPlus}, \lean{hasUmd_iff_hasUmdPlus_and_dual}}
+
+The implication \ref{umd:stein} goes back to Bourgain \cite{Bourgain86}; with the same constant and $p$-th moments it appears in Hyt\"onen--Li--Naor \cite[Proposition~20]{HLN} and \cite[Theorem~4.2.23]{HNVW1} (and in the Steinhaus $L^2$-normalisation in \cite{vN26a}), and a formal proof for general filtrations is contained in \cite{TauCeti}. The duality relation in \ref{umd:dual} is due to Garling \cite{Garling}; the direct pairing argument with constant $2CC'$ follows the proof of Corollary~3.6 of \cite{vN26a}.
+
+\begin{remark}\label{rem:all}
+Combining Theorem~\ref{thm:conseq}\ref{conseq:dual} with Theorem~\ref{thm:umd}\ref{umd:dual} gives Corollary~3.6 of \cite{vN26a}: the statements ``every complex Banach space with the Stein property satisfies \textup{\eqref{eq:plus}}'' and ``every complex Banach space with the Stein property satisfies the UMD inequality'', both for dyadic martingales and $p=2$, are equivalent. Indeed, the second statement implies the first; conversely, if the first holds and $X$ has the Stein property, then $X^*$ has it as well, so \eqref{eq:plus} holds in both $X$ and $X^*$ and Theorem~\ref{thm:umd}\ref{umd:dual} applies. Since then, van Neerven \cite{vN26b} has constructed a space with the Stein property that fails \eqref{eq:plus}, and whose dual has the Stein property and satisfies \eqref{eq:plus} but is not UMD. Thus both statements are false; the counterexample is not part of our formalisation.
+\end{remark}
+\leannote{\lean{forall_stein_umdPlus_iff_forall_stein_umd}}
+
+\subsection*{Conventions and verification} All sums are finite. The moments over the signs $\eps$ have the exponent $p$; by the Kahane--Khintchine inequalities other exponents change the constants by factors depending on $p$ only. For several of the equalities of constants the exponent $p$ is essential. By \cite{vN26a} (see \cite{Extra} for formal proofs) the dyadic Stein inequality is equivalent to the one for all filtrations, with the same constant, and the Stein property does not depend on $p$. We do not use these facts. All theorems, propositions and lemmas are verified in Lean~4 (version 4.36.0) with Mathlib (version 4.36.0), using no axioms but \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. Section~\ref{sec:formal} describes the formal text.
+
+\section{Chains of coordinates and triangular contractions}\label{sec:chains}
+
+Every $f\in L^p(\cD^I;X)$ has the finite expansion $f=\sum_Aw_A\hat f(A)$ with $\hat f(A)=\E(w_Af)$, and
+\begin{equation}\label{eq:MS}
+M_Sw_A=\one_{\{A\subseteq S\}}w_A .
+\end{equation}
+For a function $m$ on the subsets of $I$ let $T_mf=\sum_Am(A)w_A\hat f(A)$. If $S_j\subseteq I$ is a chain of sets, a permutation of the coordinates transforms the $S_j$ into initial segments. So \eqref{eq:stein} yields
+\begin{equation}\label{eq:chain}
+\norm{(M_{S_j}f_j)}_p\le K\norm{(f_j)}_p\qquad\text{for all chains $(S_j)$ of subsets of a finite set $I$.}
+\end{equation}
+\leannote{\lean{walsh_expansion}, \lean{condAvg_walsh}, \lean{condAvg_eq_mult}, \lean{exists_enumeration}, \lean{SteinBound.chain}}
+
+\begin{proof}[Proof of Theorem~\textup{\ref{thm:tri}}]
+Assume \eqref{eq:stein}. On the cube whose coordinates are the $r^{(l)}_i$, let $S_j=\{(l,i):i\le j\}$ and $f_j=\sum_{i_1,\dots,i_k}r^{(1)}_{i_1}\cdots r^{(k)}_{i_k}x_{i_1\dots i_kj}$. By \eqref{eq:MS} the function $M_{S_j}f_j$ is the sum over $i_1,\dots,i_k\le j$, and \eqref{eq:chain} is \eqref{eq:tri}.
+
+Conversely, let $f_0,\dots,f_N$ be functions on $\cD^N$ and take $k=n=N$. For $A\subseteq\{1,\dots,N\}$ let $i_l(A)=l$ if $l\in A$ and $i_l(A)=0$ otherwise, and put $x_{i(A)j}=\hat f_j(A)$ and $x_{ij}=0$ for all other $i$. Then
+\[
+\prod_{l}r^{(l)}_{i_l(A)}=\Bigl(\prod_lr^{(l)}_0\Bigr)\prod_{l\in A}r^{(l)}_0r^{(l)}_l .
+\]
+The first factor is common to all terms, and the signs $r^{(l)}_0r^{(l)}_l$, $1\le l\le N$, are independent and uniform. So the right-hand side of \eqref{eq:tri} is $K^p\norm{(f_j)}_p^p$, and since $i_l(A)\le j$ for all $l$ if and only if $A\subseteq\{1,\dots,j\}$, the left-hand side is $\norm{(\E_jf_j)}_p^p$. This is \eqref{eq:stein} with one function for every level. If several functions $f_\ell$ belong to the level $j$, we apply the result to $F_j=\sum_{\tau_\ell=j}\eta_\ell f_\ell$ with further independent signs $\eta_\ell$ and integrate over $\eta$; the products $\eps_{\tau_\ell}\eta_\ell$ are again independent uniform signs.
+\end{proof}
+\leannote{\lean{mean_products}, \lean{prod_indexOf}, \lean{indexOf_le_iff}, \lean{IteratedTriangularBound.one_level}}
+
+\section{Signed sums in spaces with the Stein property}\label{sec:signs}
+
+Lemma~\ref{lem:gap} is a quantitative form of \cite[Lemma~4]{Eskenazis}. Proposition~\ref{prop:decay} then follows by the submultiplicativity argument of Pisier \cite{Pisier73} (compare \cite{Gap}). For $p=2$, Theorem~\ref{thm:conseq}\ref{conseq:K} (and hence \ref{conseq:dual}) already follows directly from Lemma~\ref{lem:gap} and the main theorem of \cite{Gap}, without Sections~4--5.
+
+\begin{lemma}\label{lem:gap}
+For $p\ge1$ and $K\ge0$ there is an integer $d$ such that, if $X$ satisfies \eqref{eq:stein} with constant $K$, then for any $2^d$ vectors $x_w$ of the unit ball of $X$ there are signs $s_w$ with $\norm{\sum_ws_wx_w}\le2^d-\frac12$.
+\end{lemma}
+\leannote{\lean{exists_sign_gap}, \lean{quarter_mul_le_mean}, \lean{half_sum_abs_le}, \lean{mean_rpow_sum_sgn_le}}
+
+\begin{proof}
+Let the vectors be indexed by $w\in\cD^d$ and suppose that all signed sums have norm greater than $2^d-\frac12$. We claim that $\norm{\sum_wa_wx_w}\ge\frac12\sum_w\abs{a_w}$ for all real $a_w$. Let $s_w$ be the sign of $a_w$ and let $g$ be a real functional of norm at most one with $g(\sum_ws_wx_w)=\norm{\sum_ws_wx_w}$. Then $\sum_w(1-s_wg(x_w))<\frac12$, and all terms are nonnegative. So $s_wg(x_w)>\frac12$ for all $w$, and $g(\sum_wa_wx_w)=\sum_w\abs{a_w}s_wg(x_w)\ge\frac12\sum_w\abs{a_w}$.
+
+Consider the function $x:w\mapsto x_w$ on $\cD^d$. For $\omega\in\cD^d$ we have $\E_kx(\omega)=\sum_wc_k(w)x_w$, where $c_k(w)=2^{k-d}$ if $w$ and $\omega$ agree in the first $k$ coordinates and $c_k(w)=0$ otherwise. For fixed $w$ the numbers $c_0(w),c_1(w),\dots$ are doubled at each step until they become zero, and $\E_\eps\abs{\sum_k\eps_kc_k(w)}\ge\max_kc_k(w)\ge\frac12\sum_{k<d}c_k(w)$. Since $\sum_wc_k(w)=1$, we get
+\[
+\E_\eps\Bignorm{\sum_{k<d}\eps_k\E_kx(\omega)}\ge\frac12\sum_w\E_\eps\Bigl\lvert\sum_{k<d}\eps_kc_k(w)\Bigr\rvert\ge\frac d4 .
+\]
+On the other hand \eqref{eq:stein} for $f_k=x$, $0\le k<d$, bounds the $p$-th moment of the left-hand side by $K^p\,\E\abs{\sum_{k<d}\eps_k}^p$, and this is at most $K^pd^p(\delta^p+\delta^{-2}d^{-1})$ for all $\delta\in(0,1]$ by Chebyshev's inequality. For small $\delta$ and large $d$ this is a contradiction.
+\end{proof}
+
+\begin{proposition}\label{prop:decay}
+Let $1<p<\infty$, $K\ge0$ and $\delta>0$. There are $n\ge1$ and $a\ge0$ with $an\le(\delta n)^p$ such that every $X$ satisfying \eqref{eq:stein} with constant $K$ satisfies
+\begin{equation}\label{eq:decay}
+\E_\eps\Bignorm{\sum_{i=1}^n\eps_ix_i}^p\le a\sum_{i=1}^n\norm{x_i}^p\qquad(x_1,\dots,x_n\in X).
+\end{equation}
+\end{proposition}
+\leannote{\lean{exists_radBound}, \lean{exists_gap_constant}, \lean{radBound_of_gap}, \lean{RadBound.prod}, \lean{RadBound.pow}}
+
+\begin{proof}
+Let $m=2^d$ with $d$ as in Lemma~\ref{lem:gap}, let $x_1,\dots,x_m\in X$, let $c_i=\norm{x_i}$ and let $c_*$ be the least of these numbers. By the lemma there are signs with $\norm{\sum s_ix_i}\le\sum c_i-\frac12c_*$. Hence
+\[
+\E_\eps\Bignorm{\sum_i\eps_ix_i}^p\le2^{-m}\Bigl(\sum_ic_i-\tfrac12c_*\Bigr)^p+(1-2^{-m})\Bigl(\sum_ic_i\Bigr)^p\le\theta\,m^{p-1}\sum_ic_i^p
+\]
+with some $\theta<1$ depending on $p$ and $m$ only. Indeed, H\"older's inequality gives this with $\theta=1$, and equality there requires that all $c_i$ are equal, in which case the first term is strictly smaller; by homogeneity and compactness of the unit sphere in $\mathbb{R}^m$, a uniform $\theta<1$ exists. If \eqref{eq:decay} holds for $n$ and $a$, and for $n'$ and $a'$, then it holds for $nn'$ and $aa'$, as one sees by inserting auxiliary signs. So it holds for $n=m^k$ and $a=\theta^km^{k(p-1)}$, and $an=\theta^kn^p\le(\delta n)^p$ for large $k$.
+\end{proof}
+
+\section{A lower bound for \texorpdfstring{$I+S$}{I+S}}
+
+The following proposition is a variant of a lemma of Pisier \cite{Pisier}; compare Lemma~4.1 of \cite{vN26o}.
+
+\begin{proposition}\label{prop:lower}
+Let $q_1,\dots,q_m$ be commuting projections on a normed space $V$ and suppose that all products of the $q_b$ have norm at most $K$, where $K\ge1$. Let $S=\sum_bl_bq_b$ be a convex combination. Suppose that for some $n\ge1$
+\begin{equation}\label{eq:hyp}
+\E_\eps\Bignorm{\sum_{i=1}^n\eps_iu_i}\le\frac n{2K(1+K)}\max_i\norm{u_i}\qquad(u_1,\dots,u_n\in V).
+\end{equation}
+Then $\norm v\le(2n+1)K\norm{v+Sv}$ for all $v\in V$.
+\end{proposition}
+\leannote{\lean{norm_le_of_convexCombination}, \lean{sum_prod_weights}, \lean{sum_prod_weights_one_sub}}
+
+\begin{proof}
+Let $b_1,\dots,b_n$ be independent random indices with the distribution $(l_b)$. For $t\subseteq\{1,\dots,n\}$ and $j\in\{1,\dots,n\}$,
+\begin{equation}\label{eq:products}
+\E\prod_{i\in t}q_{b_i}=S^{\abs t},\qquad \E\Bigl(\prod_{i\in t}q_{b_i}\Bigr)(I-q_{b_j})=\begin{cases}0,&j\in t,\\S^{\abs t}(I-S),&j\notin t,\end{cases}
+\end{equation}
+because $q_b(I-q_b)=0$. In particular $\norm{S^k}\le K$ for $k\le n$. Let $e=\norm{v+Sv}$. From $S^{k+1}v+S^kv=S^k(v+Sv)$ we get $\norm{S^kv-(-1)^kv}\le kKe$ for $k\le n$, and since $S^k(I-S)=2S^k-S^k(I+S)$,
+\[
+\norm{S^k(I-S)v}\ge2\norm v-(2n+1)Ke\qquad(0\le k\le n).
+\]
+For given signs $\eps_1,\dots,\eps_n$ let $t=\{i:\eps_i=-1\}$. By \eqref{eq:products}
+\[
+(n-\abs t)\,S^{\abs t}(I-S)v=\E_b\prod_{i\in t}q_{b_i}\sum_{j=1}^n\eps_j(I-q_{b_j})v .
+\]
+We take norms and average over $\eps$. The mean of $n-\abs t$ is $\frac n2$, and \eqref{eq:hyp} applies to $u_j=(I-q_{b_j})v$ with $\norm{u_j}\le(1+K)\norm v$. This gives $\frac n2(2\norm v-(2n+1)Ke)\le\frac n2\norm v$.
+\end{proof}
+
+\section{The Walsh semigroups}\label{sec:semigroup}
+
+The lifting to $V$, the representation by commuting projections and the bound for their products follow \cite[Sections~3--4]{vN26o}; Proposition~\ref{prop:sector} corresponds to \cite[Theorems~5.1 and~6.1]{vN26o}.
+
+Let $I$ and $J$ be finite sets. We consider the space $V$ of families $(f_j)_{j\in J}$ of functions $f_j:\cD^I\to X$ with the norm $\norm{(f_j)}_p$. This is the norm of the function $\sum_j\eps_jf_j(x)$ in $L^p$ of the product of two cubes. A function $m$ on $J\times2^I$ acts on $V$ by $(f_j)\mapsto(T_{m(j,\cdot)}f_j)$. We write $\norm m$ for the norm of this operator; it is submultiplicative and is bounded by an integral of norms if $m$ is an integral of functions. All bounds below are independent of $I$ and $J$, so that they are $R$-bounds. For $t_j\ge0$ let
+\[
+a(j,A)=t_j\abs A .
+\]
+
+\begin{proposition}\label{prop:real}
+Assume \eqref{eq:stein}. Then $\norm{e^{-a}}\le K$ for all $t_j\ge0$. There is a constant $C\ge1$, depending on $p$ and $K$ only, such that
+\begin{equation}\label{eq:lower}
+\norm{(f_j)}_p\le C\,\bignorm{\bigl(f_j+r\,e^{-t_j\Delta_I}f_j\bigr)}_p\qquad(0\le r\le1,\ t_j\ge0).
+\end{equation}
+\end{proposition}
+\leannote{\lean{exists_mask_representation}, \lean{SteinBound.realTime}, \lean{walshSemigroup_realTime}, \lean{exists_lower_bound}, \lean{exists_semigroupBounds}}
+
+\begin{proof}
+Let $u=(u_i)_{i\in I}$ be independent random variables with the uniform distribution on $[0,1]$ and $S_j(u)=\{i:u_i\le e^{-t_j}\}$. By \eqref{eq:MS}, $e^{-t_j\Delta_I}=\E_uM_{S_j(u)}$; this representation is used in \cite{vN26o,vN26a}. For each $u$ the sets $S_j(u)$ form a chain, ordered as the numbers $e^{-t_j}$. So the first assertion follows from \eqref{eq:chain} and convexity. Moreover, $u$ enters only through its position relative to the finitely many numbers $e^{-t_j}$. Hence $e^{-a}$ is a finite convex combination of the projections $q_u:(f_j)\mapsto(M_{S_j(u)}f_j)$, and $re^{-a}$ is a convex combination of the $q_u$ and the zero operator. The product of two such projections is given by the sets $S_j(u)\cap S_j(u')$, which again form a chain in the same order, as is observed in \cite[(3.6)--(3.7)]{vN26o}, and so all products have norm at most $K$. By Proposition~\ref{prop:decay}, integrated over the two cubes, and by H\"older's inequality, the space $V$ satisfies \eqref{eq:hyp} with $\max(K,1)$ in place of $K$ and some $n$ depending on $p$ and $K$ only. Now \eqref{eq:lower} is Proposition~\ref{prop:lower}.
+\end{proof}
+
+From now on only the two estimates of Proposition~\ref{prop:real} are used. Since they hold for all $t_j\ge0$, they hold for $sa$ in place of $a$ for all $s\ge0$. The passage from \eqref{eq:lower} to analyticity follows the scheme of Pisier \cite{Pisier}. As in our earlier work \cite{Gap} on a single semigroup, we integrate over a vertical line in the right half-plane, where the resolvent is bounded, and use a Taylor series.
+
+\begin{proposition}\label{prop:sector}
+Let $M_0=2\pi CK$ and $D=e(1+M_0)M_0^2$. Then
+\begin{align}
+\bignorm{(\lambda+a)^{-1}}&\le M_0\abs\lambda^{-1}&&(\re\lambda>0),\label{eq:res}\\
+\bignorm{a\,e^{-a}}&\le D,\label{eq:der}\\
+\bignorm{e^{-(1+w_j)a}}&\le2(K+2)&&\bigl(w_j\in\C,\ \abs{w_j}\le\delta:=(2e(1+D))^{-1}\bigr).\label{eq:cplx}
+\end{align}
+\end{proposition}
+\leannote{\lean{SemigroupBounds.resolvent}, \lean{SemigroupBounds.deriv}, \lean{SemigroupBounds.taylor_term}, \lean{SemigroupBounds.sector}, \lean{derivConst}, \lean{sectorSlope}, \lean{integral_cexp_mul_I_div_pow}}
+
+\begin{proof}
+Let $\lambda=\eta+i\xi$ with $\eta>0$. If $\abs\xi\le\eta$, then $(\lambda+a)^{-1}=\int_0^\infty e^{-\lambda s}e^{-sa}\ud s$ has norm at most $K/\eta\le2K/\abs\lambda$. If $\abs\xi\ge\eta$, put $s_0=\pi/\abs\xi$ and $r=e^{-\eta s_0}\in[0,1]$. Since $e^{-\lambda s_0}=-r$, we have
+\[
+(1+re^{-s_0a})(\lambda+a)^{-1}=\int_0^{s_0}e^{-\lambda s}e^{-sa}\ud s .
+\]
+The norm of the right-hand side is at most $s_0K$, and \eqref{eq:lower} gives $\norm{(\lambda+a)^{-1}}\le C\pi K/\abs\xi\le M_0/\abs\lambda$. This is \eqref{eq:res}.
+
+For \eqref{eq:der} we use the identity
+\[
+\int_{-\infty}^\infty\frac{e^{i\tau}}{(1+a+i\tau)^3}\ud\tau=\pi e^{-1}e^{-a}\qquad(a\ge0),
+\]
+which is the Fourier inversion formula for the function $s^2e^{-(1+a)s}$ on the half-line. With $\lambda=1+i\tau$ we have $a(\lambda+a)^{-1}=1-\lambda(\lambda+a)^{-1}$, a function of norm at most $1+M_0$. So $\norm{a(\lambda+a)^{-3}}\le(1+M_0)M_0^2(1+\tau^2)^{-1}$, and the integral of $(1+\tau^2)^{-1}$ is $\pi$.
+
+For $n\ge1$ we apply \eqref{eq:der} to $a/n$ and obtain
+\[
+\Bignorm{\frac{a^n}{n!}e^{-a}}=\frac{n^n}{n!}\Bignorm{\Bigl(\frac an e^{-a/n}\Bigr)^n}\le(eD)^n .
+\]
+Functions of $j$ alone, of modulus at most one, have norm at most $2$ by the contraction principle for real signs. Hence the $n$-th term of the series
+\[
+e^{-(1+w_j)a}=\sum_{n\ge0}(-w_j)^n\frac{a^n}{n!}e^{-a}
+\]
+has norm at most $2(\delta eD)^n\le2^{1-n}$ for $n\ge1$, and at most $K$ for $n=0$, giving the bound $K+2\le2(K+2)$ and hence \eqref{eq:cplx}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\textup{\ref{thm:main}\ref{main:an}, \ref{main:sec}}]
+Let $\abs{\im z_j}\le\delta\re z_j$ with $\delta$ as in \eqref{eq:cplx}. With $t_j=\re z_j$ and $w_j=i\im z_j/\re z_j$, where $w_j=0$ if $z_j=0$, part~\ref{main:an} with $M=2(K+2)$ is \eqref{eq:cplx}.
+
+For part~\ref{main:sec} let $\kappa=2/\delta$ and $\kappa\re\lambda_j<\abs{\im\lambda_j}$. We put $\zeta_j=1\pm i\delta$, where the sign is that of $\im\lambda_j$ (with $+$ for $\im\lambda_j=0$), and $u_j=-\lambda_j\zeta_j/\abs{\lambda_j}$. Then $\abs{u_j}\le2$ and
+\[
+\abs{\lambda_j}\re u_j=-\re\lambda_j+\delta\abs{\im\lambda_j}\ge\tfrac\delta4\abs{\lambda_j}.
+\]
+Consequently
+\[
+\frac{\lambda_j}{\lambda_j-\abs A}=\int_0^\infty u_je^{-u_js}\,e^{-s\zeta_j\abs A/\abs{\lambda_j}}\ud s .
+\]
+The numbers $s\zeta_j/\abs{\lambda_j}$ belong to the sector of part~\ref{main:an}, and $\abs{u_je^{-u_js}}\le2e^{-\delta s/4}$. By the contraction principle the norm of the integral is at most $\int_0^\infty4Me^{-\delta s/4}\ud s=16M/\delta$.
+\end{proof}
+\leannote{\lean{symbolBound_real}, \lean{symbolBound_complex}, \lean{symbolBound_coeff}, \lean{walshSemigroup_deriv_R_bounded}}
+
+By \eqref{eq:der} the operators $t\Delta_Ie^{-t\Delta_I}$, $t\ge0$, are $R$-bounded as well, with constant $D$ and uniformly in $I$.
+
+\begin{proof}[Proof of Theorem~\textup{\ref{thm:main}\ref{main:const}}]
+The bound for the semigroup is contained in Proposition~\ref{prop:real}. For $\lambda=-1/s$, $s>0$, the operator $\lambda(\lambda-\Delta_I)^{-1}=(I+s\Delta_I)^{-1}$ is the average of $e^{-sv\Delta_I}$ with respect to $e^{-v}\ud v$, and the bound for the resolvents follows.
+
+For the converse let $\varphi(s)=e^{-s}$ or $\varphi(s)=(1+s)^{-1}$, and assume that the operators $\varphi(t\Delta_I)$, $t>0$, are $R$-bounded with constant $K$ for all $I$. Let $f_j$, $\tau_j$ be as in \eqref{eq:stein}. For an integer $R\ge1$ let the cube $\cD^I$ have coordinates $y_{ik}$, $1\le i\le N$, $1\le k\le R^{2i-1}$, and let $\pi_i(y)=\prod_ky_{ik}$. The signs $\pi_1,\dots,\pi_N$ are independent and uniform. Since $w_A\circ\pi$ is a Walsh function of degree $\sum_{i\in A}R^{2i-1}$,
+\[
+\varphi(t\Delta_I)(f_j\circ\pi)=\Bigl(\sum_A\varphi\Bigl(t\sum_{i\in A}R^{2i-1}\Bigr)w_A\hat f_j(A)\Bigr)\circ\pi .
+\]
+Take $t=t_j=R^{-2\tau_j}$ and let $R\to\infty$. The argument of $\varphi$ tends to zero if $A\subseteq\{1,\dots,\tau_j\}$ and to infinity otherwise. So the functions in brackets converge to $\E_{\tau_j}f_j$, and the $R$-bound with constant $K$ becomes \eqref{eq:stein} in the limit.
+\end{proof}
+\leannote{\lean{SteinBound.of_dilations}, \lean{mean_blockSign}, \lean{mult_blockSign}}
+
+The bounds on a sector in \ref{main:an}, or outside a sector in \ref{main:sec}, contain those for $t\ge0$ and $\lambda<0$, respectively. This gives the last assertion of Theorem~\ref{thm:main}.
+
+\section{\texorpdfstring{$K$}{K}-convexity and duality}
+
+\begin{proof}[Proof of Theorem~\textup{\ref{thm:conseq}\ref{conseq:K}}]
+Let $\delta$ and $M$ be as in Theorem~\ref{thm:main}\ref{main:an}, let $t=2\pi/\delta$, $R=\abs I+2$ and $z_l=t+2\pi il/R$ for $0\le l<R$. Then $\abs{\im z_l}\le2\pi=\delta\re z_l$. For $0\le k\le\abs I$ we have
+\[
+\frac1R\sum_{l=0}^{R-1}e^{z_l}e^{-z_lk}=\begin{cases}1,&k=1,\\0,&k\ne1.\end{cases}
+\]
+So the Rademacher projection is $\frac1R\sum_le^{z_l}e^{-z_l\Delta_I}$, and its norm is at most $e^{2\pi/\delta}M$.
+\end{proof}
+\leannote{\lean{radProjection}, \lean{radProjection_eq_mult}, \lean{sum_roots_of_unity}}
+
+\begin{proof}[Proof of Theorem~\textup{\ref{thm:conseq}\ref{conseq:dual}}]
+Let $X$ satisfy \eqref{eq:stein} for $p=2$ with constant $K$, and let $M$ be the constant of part~\ref{conseq:K}. Let $g_j\in L^2(\cD^N;X^*)$, and let $F$ be an $X$-valued function of the signs $\eps$ and the point $x$. Put $F_j(x)=\E_\eps\eps_jF(\eps,x)$. The conditional averages are symmetric for the pairing of $X$ and $X^*$, and the signs are orthogonal. Hence
+\[
+\E_{\eps,x}\Bigl\langle\sum_j\eps_j\E_{\tau_j}g_j,F\Bigr\rangle=\sum_j\E_x\ip{\E_{\tau_j}g_j}{F_j}=\sum_j\E_x\ip{g_j}{\E_{\tau_j}F_j}=\E_{\eps,x}\Bigl\langle\sum_i\eps_ig_i,\sum_j\eps_j\E_{\tau_j}F_j\Bigr\rangle .
+\]
+By the Cauchy--Schwarz inequality, \eqref{eq:stein} and part~\ref{conseq:K}, applied for fixed $x$ in the variable $\eps$, the modulus is at most $\norm{(g_j)}_2\,KM\,\norm F_{L^2}$. The functions $F$ norm $L^2(X^*)$ on a finite probability space, so $X^*$ satisfies \eqref{eq:stein} with constant $KM$. If $X^*$ satisfies \eqref{eq:stein}, so does $X^{**}$ and its subspace $X$.
+\end{proof}
+\leannote{\lean{mean_pairing_condAvg}, \lean{mean_pairing_signs}, \lean{norm_mean_pairing_sq_le}, \lean{mean_sq_le_of_pairing}, \lean{SteinBound.of_isometry}}
+
+\section{Martingale differences}
+
+\begin{proof}[Proof of Theorem~\textup{\ref{thm:umd}\ref{umd:stein}}]
+Let $f_j$, $\tau_j$ be as in \eqref{eq:stein}. On the cube with the coordinates $x_1,\dots,x_N$ and $(r_j)$ consider $F(x,r)=\sum_jr_jf_j(x)$. We order the coordinates so that $r_j$ comes after $x_{\tau_j}$ and before $x_{\tau_j+1}$. The martingale difference of $F$ that belongs to the coordinate $r_j$ is $r_j\E_{\tau_j}f_j(x)$, since for the terms $l\ne j$ the coordinate $r_j$ carries no information. The mean of $F$ is zero. In \eqref{eq:plus} for $F$ we omit on the left the differences that belong to the coordinates $x_i$. This does not increase the moment, by Jensen's inequality for the average over their signs. The signs $r_j$ on the left-hand side are absorbed by the exterior signs, and we obtain \eqref{eq:stein} with constant $C$.
+\end{proof}
+\leannote{\lean{condAvg_randomSum}, \lean{mean_omit_le}, \lean{sum_diff}}
+
+\begin{proof}[Proof of Theorem~\textup{\ref{thm:umd}\ref{umd:dual}}]
+Let $G\in L^2(\cD^N;X^*)$ and let $\eta_k$ be signs. The operators $d_k$ are projections with $d_kd_l=0$ for $k\ne l$, and they are symmetric for the pairing. Therefore
+\[
+\E\Bigl\langle G,\sum_k\eta_kd_kf\Bigr\rangle=\sum_k\E\ip{d_kG}{\eta_kd_kf}=\E_\eps\E\Bigl\langle\sum_k\eps_kd_kG,\sum_k\eps_k\eta_kd_kf\Bigr\rangle .
+\]
+The modulus is at most $C'\norm{\sum_kd_kG}_2\cdot C\norm{\sum_kd_kf}_2$, and $\sum_kd_kG=G-\E G$ has norm at most $2\norm G_2$. This proves the first assertion. Conversely, let $X$ satisfy the UMD inequality with constant $C$. For $g\in L^2(\cD^N;X^*)$ and $F\in L^2(\cD^N;X)$ the pairing of $\sum_k\eta_kd_kg$ and $F$ is equal to that of $\sum_kd_kg$ and $\sum_k\eta_kd_kF$. So $X^*$ satisfies the UMD inequality with constant $2C$, and both spaces satisfy \eqref{eq:plus}.
+\end{proof}
+\leannote{\lean{diff_diff}, \lean{mean_pairing_diff}, \lean{mean_norm_sub_mean_sq_le}, \lean{mean_sq_le_of_dual_pairing}}
+
+\section{Description of the formalisation}\label{sec:formal}
+
+\subsection{Definitions} The cube $\cD^I$ is the type of functions from a finite type to the Boolean values, and \lean{sgn} maps these to $\pm1$. The average over a finite set is \lean{mean}; all expectations in this paper are averages over finite sets, so that no measure theory is needed on the cubes. The average \lean{condAvg} is $M_S$, and \lean{radMoment} is $\norm{(f_j)}_p^p$. The inequalities \eqref{eq:stein}, \eqref{eq:tri}, \eqref{eq:plus} and the dyadic UMD inequality are \lean{SteinBound}, \lean{IteratedTriangularBound}, \lean{UmdPlusBound} and \lean{UmdBound}; there the coordinates are numbered from zero and the averages are $M_S$ for initial segments. That these averages are conditional expectations in the sense of measure theory is proved in \cite{Extra}. The operator $\Delta_I$ is \lean{numberOp}, defined by differences; that it acts as $\abs A$ on $w_A$ is \lean{numberOp_eq_mult}. The semigroup \lean{walshSemigroup} is defined by its action on Walsh functions; its semigroup property and its generator are \lean{walshSemigroup_zero}, \lean{walshSemigroup_add} and \lean{hasDerivAt_walshSemigroup}. The operator \lean{walshResolvent} is $\lambda(\lambda-\Delta_I)^{-1}$, and \lean{walshResolvent_spec} states the corresponding equations for $\lambda\notin\{0,1,\dots\}$. The regions in Theorem~\ref{thm:main}\ref{main:sec} and in \lean{ResolventRBound} do not contain these numbers.
+
+The constants in Theorems~\ref{thm:main} and \ref{thm:conseq} are chosen in the formal statements before the space $X$, the finite sets and the functions. Index sets of families and of coordinates belong to the lowest universe, which is no restriction for finite sets. The predicates \lean{SteinBound}, \lean{IteratedTriangularBound}, \lean{UmdPlusBound} and \lean{UmdBound} are formulated for real normed spaces; complex spaces enter through restriction of scalars. In the resolvent half of Theorem~\ref{thm:main}\ref{main:const} (\lean{steinBound_iff_resolventRBound}), in Theorem~\ref{thm:main}\ref{main:an}, \ref{main:sec}, Theorem~\ref{thm:conseq} and Remark~\ref{rem:all} the completeness of $X$ is assumed, since vector-valued integrals are used; the semigroup half of Theorem~\ref{thm:main}\ref{main:const} and Theorems~\ref{thm:tri} and \ref{thm:umd} hold for normed spaces. In Remark~\ref{rem:all} the spaces run through a fixed universe, which contains the dual of each of its spaces. The norm estimates of Section~\ref{sec:semigroup} are expressed by \lean{SymbolBound} for an abstract algebra homomorphism \lean{tupleMult} and a linear map \lean{randomSum} into a finite $L^p$-space, and the two estimates of Proposition~\ref{prop:real} are the fields of the structure \lean{SemigroupBounds}. The structure \lean{SemigroupBounds} is auxiliary; it is established in \lean{exists_semigroupBounds}.
+
+\subsection{Sources of the code} The module \texttt{InverseLaplace} is taken over from our development \cite{Gap}, where Pisier's theorem on $K$-convexity was treated for $B$-convex spaces in $L^2$. There the analyticity of the Walsh semigroup is derived from $B$-convexity by the same analytic steps, a bound for $(I+S)^{-1}$, the resolvent, the vertical line and the roots of unity; the result concerns bounds and not $R$-bounds, and Stein's inequality does not occur. A few elementary lemmas on signs in the module \texttt{Averages} are adapted from \cite{Extra}. The other modules were written for this paper.
+
+Related formalisations exist in the literature. In revision \texttt{0147d866} of \cite{TauCeti}, the library contains the vector-valued cube noise operator (the real-time Walsh semigroup on $L^p(X)$) in \nolinkurl{BooleanCube/Noise/Vector.lean}, Rademacher projections and $K$-convexity in \nolinkurl{BooleanCube/RademacherProjection.lean} and \nolinkurl{RademacherSum/Projection.lean}, randomised UMD and Stein inequalities in \nolinkurl{UMD/Randomized/{Stein,RademacherProjection,Cube}.lean}, and UMD duality in \nolinkurl{UMD/Duality.lean}; it does not contain $R$-bounds for the Walsh semigroup, complex times or consequences of Stein's inequality. The Lean~4.19.0 archive accompanying \cite{vN26b} formalises Theorems~2.1 and~2.2 of that paper, including the Walsh semigroup and block-substitution recovery modules in \texttt{SteinUMD22/} (such as \texttt{Walsh}, \texttt{BlockSubstitution}, \texttt{SeparatedDegrees} and \texttt{WalshRecovery}); our module \texttt{Recovery} formalises the corresponding block-substitution construction for families of functions and general $\varphi$. The archive accompanying \cite{vN26c} formalises the superreflexivity results of that preprint.
+
+\subsection{Numerical checks} The script \nolinkurl{verify_walsh_analyticity_and_iterated_stein.py} checks the explicit identities of the proofs on small cubes in rational arithmetic, and the scalar integrals numerically. The proofs do not depend on it.
+
+\subsection{Declarations} The following list contains all 236 declarations of the library, by module, except private auxiliary lemmas and the declarations that Lean generates automatically; the names are relative to the namespace \texttt{WalshAnalyticityIteratedStein}.
+
+{\footnotesize\raggedright
+\par\smallskip\noindent\texttt{Averages} (33): \lean{sgn}, \lean{sgn_true}, \lean{sgn_false}, \lean{sgn_not}, \lean{sgn_mul_self}, \lean{abs_sgn}, \lean{sgn_beq}, \lean{norm_sgn_smul}, \lean{mean}, \lean{mean_const}, \lean{mean_add}, \lean{mean_neg}, \lean{mean_sub}, \lean{mean_sum}, \lean{mean_smul}, \lean{mean_smul_const}, \lean{map_mean}, \lean{mean_equiv}, \lean{mean_comm}, \lean{mean_prod}, \lean{mean_mono}, \lean{mean_nonneg}, \lean{mean_mul}, \lean{norm_mean_le}, \lean{mean_rpow_le}, \lean{norm_mean_rpow_le}, \lean{twist}, \lean{mean_twist}, \lean{mean_eq_zero_of_flip}, \lean{mean_reindex}, \lean{mean_sgn_mul_sgn}, \lean{mean_sum_index}, \lean{mean_comp_injective}.
+\par\smallskip\noindent\texttt{Walsh} (32): \lean{merge}, \lean{condAvg}, \lean{condAvg_univ}, \lean{condAvg_add}, \lean{condAvg_smul}, \lean{condAvg_sum}, \lean{walsh}, \lean{walsh_empty}, \lean{walsh_singleton}, \lean{abs_walsh}, \lean{walsh_mul_self}, \lean{walsh_flip}, \lean{mean_walsh_mul_walsh}, \lean{mean_walsh}, \lean{condAvg_walsh}, \lean{condAvg_walsh_smul}, \lean{coeff}, \lean{sum_walsh_mul_walsh}, \lean{walsh_expansion}, \lean{coeff_walsh_sum}, \lean{coeff_add}, \lean{coeff_smul}, \lean{mult}, \lean{coeff_mult}, \lean{mult_one}, \lean{mult_mult}, \lean{mult_add_left}, \lean{mult_add}, \lean{mult_smul}, \lean{mult_smul_left}, \lean{mult_walsh}, \lean{condAvg_eq_mult}.
+\par\smallskip\noindent\texttt{SteinChains} (9): \lean{radMoment}, \lean{radMoment_nonneg}, \lean{radMoment_sgn}, \lean{radMoment_reindex}, \lean{radMoment_cube_reindex}, \lean{condAvg_reindex}, \lean{SteinBound}, \lean{exists_enumeration}, \lean{SteinBound.chain}.
+\par\smallskip\noindent\texttt{IteratedTriangular} (12): \lean{IteratedTriangularBound}, \lean{path}, \lean{walsh_path}, \lean{SteinBound.iteratedTriangular}, \lean{mean_products}, \lean{indexOf}, \lean{indexOf_injective}, \lean{prod_indexOf}, \lean{indexOf_le_iff}, \lean{IteratedTriangularBound.one_level}, \lean{SteinBound.of_iteratedTriangular}, \lean{steinBound_iff_iteratedTriangular}.
+\par\smallskip\noindent\texttt{SignGap} (13): \lean{kernel}, \lean{kernel_nonneg}, \lean{condAvg_eq_sum_kernel}, \lean{sum_kernel}, \lean{kernel_eq_prod}, \lean{exists_sum_le_two_mul}, \lean{abs_le_mean_abs}, \lean{half_sum_abs_le}, \lean{quarter_mul_le_mean}, \lean{mean_sq_sum_sgn}, \lean{abs_sum_sgn_le}, \lean{mean_rpow_sum_sgn_le}, \lean{exists_sign_gap}.
+\par\smallskip\noindent\texttt{SignDecay} (10): \lean{RadBound}, \lean{RadBound.reindex}, \lean{RadBound.prod}, \lean{radBound_unit}, \lean{RadBound.pow}, \lean{RadBound.functions}, \lean{sum_rpow_le}, \lean{exists_gap_constant}, \lean{radBound_of_gap}, \lean{exists_radBound}.
+\par\smallskip\noindent\texttt{LowerBound} (4): \lean{sum_prod_weights}, \lean{sum_prod_weights_one_sub}, \lean{norm_sum_weights_le}, \lean{norm_le_of_convexCombination}.
+\par\smallskip\noindent\texttt{Tuples} (8): \lean{tupleMult}, \lean{tupleMult_apply}, \lean{randomSum}, \lean{randomSum_apply}, \lean{norm_piLp_rpow}, \lean{norm_randomSum_rpow}, \lean{radMoment_le_iff}, \lean{mean_norm_randomSum_le}.
+\par\smallskip\noindent\texttt{RealTime} (9): \lean{exists_weights}, \lean{exists_thresholds}, \lean{IsMask}, \lean{IsMask.one}, \lean{IsMask.mul}, \lean{IsMask.bound}, \lean{exists_mask_representation}, \lean{SteinBound.realTime}, \lean{exists_lower_bound}.
+\par\smallskip\noindent\texttt{InverseLaplace} (3): \lean{integrableOn_pow_mul_cexp}, \lean{integral_pow_mul_cexp}, \lean{integral_cexp_mul_I_div_pow}.
+\par\smallskip\noindent\texttt{SymbolBounds} (22): \lean{SymbolBound}, \lean{SymbolBound.mono}, \lean{SymbolBound.one}, \lean{SymbolBound.mul}, \lean{SymbolBound.pow}, \lean{SymbolBound.add}, \lean{SymbolBound.smul}, \lean{SymbolBound.sum}, \lean{apply_eq_sum}, \lean{SymbolBound.of_tendsto}, \lean{SymbolBound.integral}, \lean{SemigroupBounds}, \lean{SemigroupBounds.scale}, \lean{SemigroupBounds.exp_smul}, \lean{SemigroupBounds.resolvent}, \lean{derivConst}, \lean{SemigroupBounds.deriv}, \lean{SemigroupBounds.taylor_term}, \lean{sectorSlope}, \lean{sectorSlope_pos}, \lean{sectorSlope_le_one}, \lean{SemigroupBounds.sector}.
+\par\smallskip\noindent\texttt{Contraction} (11): \lean{rieszWeight}, \lean{rieszWeight_nonneg}, \lean{rieszWeight_eq}, \lean{mean_rieszWeight}, \lean{mean_rieszWeight_mul_sgn}, \lean{tupleMult_fst}, \lean{symbolBound_sgn}, \lean{symbolBound_real}, \lean{symbolBound_complex}, \lean{symbolBound_coeff}, \lean{exists_semigroupBounds}.
+\par\smallskip\noindent\texttt{WalshSemigroup} (14): \lean{flipAt}, \lean{numberOp}, \lean{walshSemigroup}, \lean{numberOp_walsh_expansion}, \lean{numberOp_eq_mult}, \lean{walshSemigroup_zero}, \lean{walshSemigroup_add}, \lean{hasDerivAt_walshSemigroup}, \lean{walshResolvent}, \lean{walshResolvent_spec}, \lean{walshSemigroup_realTime}, \lean{walshSemigroup_R_analytic}, \lean{walshSemigroup_deriv_R_bounded}, \lean{numberOp_R_sectorial}.
+\par\smallskip\noindent\texttt{Recovery} (15): \lean{blockSign}, \lean{blockSet}, \lean{sgn_blockSign}, \lean{walsh_blockSign}, \lean{card_blockSet}, \lean{blockSet_eq_empty}, \lean{mean_blockSign}, \lean{mult_sum}, \lean{mult_blockSign}, \lean{SteinBound.of_dilations}, \lean{SemigroupRBound}, \lean{ResolventRBound}, \lean{steinBound_iff_semigroupRBound}, \lean{steinBound_iff_resolventRBound}, \lean{stein_tfae}.
+\par\smallskip\noindent\texttt{KConvexity} (18): \lean{radProjection}, \lean{radProjection_eq_mult}, \lean{sum_roots_of_unity}, \lean{radMoment_unique}, \lean{exists_kConvexity}, \lean{merge_merge_self}, \lean{exchange}, \lean{mean_pairing_condAvg}, \lean{norm_mean_pairing_sq_le}, \lean{mean_pairing_signs}, \lean{radMoment_eq_mean_prod}, \lean{mean_pairing_family}, \lean{exists_norming}, \lean{mean_sq_le_of_pairing}, \lean{SteinBound.of_isometry}, \lean{exists_stein_dual}, \lean{HasStein}, \lean{hasStein_dual_iff}.
+\par\smallskip\noindent\texttt{RandomizedUmd} (23): \lean{diff}, \lean{sum_diff}, \lean{UmdPlusBound}, \lean{diff_smul}, \lean{UmdBound}, \lean{UmdBound.umdPlus}, \lean{condAvg_randomSum}, \lean{mean_condAvg_le}, \lean{mean_omit_le}, \lean{UmdPlusBound.stein}, \lean{mean_sq_le_of_dual_pairing}, \lean{mean_pairing_diff}, \lean{condAvg_condAvg}, \lean{diff_diff}, \lean{mean_norm_sub_mean_sq_le}, \lean{UmdPlusBound.umd}, \lean{UmdBound.dual}, \lean{HasUmdPlus}, \lean{HasUmd}, \lean{HasUmd.hasUmdPlus}, \lean{HasUmdPlus.hasStein}, \lean{hasUmd_iff_hasUmdPlus_and_dual}, \lean{forall_stein_umdPlus_iff_forall_stein_umd}.\par
+}
+
+\begin{thebibliography}{99}
+\bibitem{Bourgain86} J.~Bourgain, \emph{Vector-valued singular integrals and the $H^1$--BMO duality}, in: Probability Theory and Harmonic Analysis (Cleveland, Ohio, 1983), Monogr. Textbooks Pure Appl. Math.~98, Dekker, New York, 1986, 1--19.
+\bibitem{Eskenazis} A.~Eskenazis, \emph{On Pisier's inequality for UMD targets}, Canad. Math. Bull. \textbf{64} (2021), no.~2, 282--291, \href{https://doi.org/10.4153/S0008439520000442}{doi:10.4153/S0008439520000442}.
+\bibitem{Garling} D.~J.~H. Garling, \emph{Random martingale transform inequalities}, in: Probability in Banach Spaces~6, Progr. Probab.~20, Birkh\"auser, Boston, 1990, 101--119, \href{https://doi.org/10.1007/978-1-4684-6781-9_6}{doi:10.1007/978-1-4684-6781-9\_6}.
+\bibitem{HLN} T.~Hyt\"onen, S.~Li and A.~Naor, \emph{Quantitative affine approximation for UMD targets}, Discrete Anal. (2016), Paper No.~6, \href{https://doi.org/10.19086/da.614}{doi:10.19086/da.614}.
+\bibitem{HNVW1} T.~Hyt\"onen, J.~van Neerven, M.~Veraar and L.~Weis, \emph{Analysis in Banach Spaces. Vol.~I. Martingales and Littlewood--Paley Theory}, Ergeb. Math. Grenzgeb. (3) \textbf{63}, Springer, Cham, 2016, \href{https://doi.org/10.1007/978-3-319-48520-1}{doi:10.1007/978-3-319-48520-1}.
+\bibitem{vN26o} J.~van Neerven, \emph{Dimension-free $H^\infty$-calculus of angle $<\pi/2$ for UMD-valued Ornstein--Uhlenbeck operators}, arXiv:2609.04974v1, 2026.
+\bibitem{vN26a} J.~van Neerven, \emph{The vector-valued Stein inequality and dimension-free $R$-sectoriality}, arXiv:2611.12645v1, 2026.
+\bibitem{vN26c} J.~van Neerven, \emph{Bourgain's vector-valued Stein inequality implies superreflexivity}, arXiv:2611.21025v3, 2026.
+\bibitem{vN26b} J.~van Neerven, \emph{UMD spaces, UMD$^+$ spaces, and Bourgain's vector-valued Stein inequality}, arXiv:2612.17125v2, 2026.
+\bibitem{vN26d} J.~van Neerven, \emph{On the optimal angle of dimension-free analyticity for vector-valued Ornstein--Uhlenbeck semigroups}, arXiv:2612.18724v1, 2026.
+\bibitem{Pisier73} G.~Pisier, \emph{Sur les espaces de Banach qui ne contiennent pas uniform\'ement de $\ell^1_n$}, C. R. Acad. Sci. Paris S\'er. A--B \textbf{277} (1973), A991--A994.
+\bibitem{Pisier} G.~Pisier, \emph{Holomorphic semi-groups and the geometry of Banach spaces}, Ann. of Math. (2) \textbf{115} (1982), no.~2, 375--392, \href{https://doi.org/10.2307/1971396}{doi:10.2307/1971396}.
+\bibitem{Gap} D.~Serikov, \emph{Zero-two and zero-three-halves laws for cosine functions, and Pisier's semigroup theorem on $K$-convexity}, Lean~4 formalisation and preprint, Zenodo, 2026, \href{https://doi.org/10.5281/zenodo.25460601}{doi:10.5281/zenodo.25460601}.
+\bibitem{Extra} D.~Serikov, \emph{Stein's inequality for vector-valued functions: exponents, dyadic filtrations and superreflexivity, with an appendix on sinc sums and control profiles}, Lean~4 formalisation and preprint, release \texttt{v1.0.0}, 2026, \url{https://github.com/dimaq12/martingale-extrapolation-and-twisted-stein-lean/releases/tag/v1.0.0}.
+\bibitem{TauCeti} The Tau Ceti contributors, \emph{TauCeti}, Lean library, \url{https://github.com/TauCetiProject/TauCeti}, revision \nolinkurl{0147d8665127319bb41bc35528494e8f81dd9ced} of 22~December 2026.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,66 @@
+{
+  "title": "Stein's inequality, R-analyticity of Walsh semigroups and K-convexity: a formally verified account",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "access_right": "open",
+  "license": "Apache-2.0",
+  "creators": [
+    {
+      "name": "Serikov, Dmitry"
+    }
+  ],
+  "keywords": [
+    "Stein inequality",
+    "Walsh semigroup",
+    "R-boundedness",
+    "R-analytic semigroup",
+    "R-sectorial operator",
+    "K-convexity",
+    "UMD property",
+    "Lean 4",
+    "Mathlib"
+  ],
+  "description": "<p>Paper and Lean 4 formalisation. A self-contained proof, verified without hypotheses from the literature, of van Neerven's theorem that a complex Banach space has the vector-valued Stein property if and only if the Walsh number operators are R-sectorial of an angle below pi/2, uniformly in the dimension, with equality of the constants for the semigroup and the resolvents (normalised here with Rademacher signs and L^p-moments without an extra factor of 2, as compared with the Steinhaus L^2-normalisation in arXiv:2611.12645v1). The lower bound on which the analyticity depends is derived from the dyadic Stein inequality directly. K-convexity and the self-duality of the Stein property are consequences. The equivalence of Stein's inequality with iterated triangular contractions, with one constant for all numbers of iterations, and the relation with one-sided and two-sided unconditionality of dyadic martingale differences are treated as well.</p>",
+  "related_identifiers": [
+    {
+      "identifier": "arXiv:2609.04974",
+      "relation": "references",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "arXiv:2611.12645",
+      "relation": "references",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "arXiv:2611.21025",
+      "relation": "references",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "arXiv:2612.17125",
+      "relation": "references",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "arXiv:2612.18724",
+      "relation": "references",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "10.5281/zenodo.25460601",
+      "relation": "references",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "https://github.com/dimaq12/martingale-extrapolation-and-twisted-stein-lean/releases/tag/v1.0.0",
+      "relation": "references",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "https://github.com/TauCetiProject/TauCeti",
+      "relation": "references",
+      "resource_type": "software"
+    }
+  ]
+}
